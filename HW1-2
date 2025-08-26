@@ -1,0 +1,106 @@
+"""Patches that are applied at runtime to the virtual environment."""
+
+#import libaries
+import requests
+import math
+
+
+import requests
+import math
+
+URL_PATH = "https://nominatim.openstreetmap.org/search"
+
+def get_lat_lon(location):
+    PARAMS = {'q': location, 'format': 'jsonv2'}
+    headers = {'User-Agent': 'DistanceCalc/1.0'}
+
+    r = requests.get(url=URL_PATH, params=PARAMS, headers=headers)
+    data = r.json()
+
+    latitude = float(data[0]['lat'])
+    longitude = float(data[0]['lon'])
+    return (latitude, longitude)
+
+def calculate_distance(orig, dest):
+    dlon = dest[1] - orig[1]
+    dlat = dest[0] - orig[0]
+    a = (math.sin(math.radians(dlat/2)))**2 + \
+        math.cos(math.radians(orig[0])) * \
+        math.cos(math.radians(dest[0])) * \
+        (math.sin(math.radians(dlon/2)))**2
+    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+    R = 3961  # Radius of Earth in miles
+    d = R * c
+    return d
+
+def selection_sort(array):
+    # step 1: loop from the beginning of the array to the second to last item
+    currentIndex = 0
+    while (currentIndex < len(array) - 1):
+        # step 2: save a copy of the currentIndex
+        minIndex = currentIndex
+        # step 3: loop through all indexes that proceed the currentIndex
+        i = currentIndex + 1
+        while (i < len(array)):
+            # step 4: if the value of the index of the current loop is less
+            #         than the value of the item at minIndex, update minIndex
+            if (array[i][0] < array[minIndex][0]):
+                # update minIndex with the new lowest value index
+                minIndex = i
+            i += 1
+        # step 5: if minIndex has been updated, swap the values at minIndex and currentIndex
+        if (minIndex != currentIndex):
+            temp = array[currentIndex]
+            array[currentIndex] = array[minIndex]
+            array[minIndex] = temp
+        currentIndex += 1
+
+def main():
+    # Reference location
+    place1 = "New Mexico Museum of Natural History  Science"
+    loc1 = get_lat_lon(place1)
+
+    # 5 other locations of my choosing
+    locations = [
+        "University of New Mexico",
+        "Petroglyph National Monument",
+        "Santa Fe Plaza, Santa Fe, NM",
+        "Los Alamos National Laboratory",
+        "White Sands National Park"
+    ]
+
+    # List to store (distance, place) tuples
+    distances = []
+
+    for place2 in locations:
+        loc2 = get_lat_lon(place2)
+        dist = calculate_distance(loc1, loc2)
+        distances.append((dist, place2))
+
+    # Sort the list using selection sort (shortest distance first)
+    selection_sort(distances)
+
+    # Print sorted distances
+    print(f"\nDistances from '{place1}':")
+    for dist, place in distances:
+        print(f"{place}: {dist:.2f} miles")
+
+if __name__ == "__main__":
+    main()
+
+
+
+
+RESULT
+C:\Users\superuser\PycharmProjects\PythonProject\DM-BSSD5410-1.2\.venv\Scripts\python.exe C:\Users\superuser\PycharmProjects\PythonProject\DM-BSSD5410-1.2\.venv\Lib\site-packages\_virtualenv.py 
+
+Distances from 'New Mexico Museum of Natural History  Science':
+University of New Mexico: 2.69 miles
+Petroglyph National Monument: 5.31 miles
+Santa Fe Plaza, Santa Fe, NM: 49.88 miles
+Los Alamos National Laboratory: 54.70 miles
+White Sands National Park: 162.47 miles
+
+Process finished with exit code 0
+
+
